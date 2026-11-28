@@ -6,7 +6,7 @@ import ScrollWords from "@/components/ScrollWords";
 import { PROFILE, PROJECTS } from "@/lib/data";
 
 const STATS = [
-  { value: "3.95", label: "GPA out of 4.00" },
+  { value: "3.94", label: "GPA out of 4.00" },
   { value: "01", label: "International gold medal" },
   { value: String(PROJECTS.length).padStart(2, "0"), label: "Projects shipped or designed" },
   { value: "03", label: "Registered copyrights" },

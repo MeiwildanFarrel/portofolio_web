@@ -19,7 +19,7 @@ export const PROFILE = {
   bio: "Building AI-driven systems that learn, adapt, and create real impact.",
   university: "Telkom University Purwokerto",
   universityPeriod: "2023 – Present",
-  gpa: "3.95 / 4.00",
+  gpa: "3.94 / 4.00",
   scholarship: "One Pipe Fully-Funded Scholarship Awardee",
 };
 
@@ -251,9 +251,9 @@ export const ORG_EXPERIENCE: ExperienceItem[] = [
   {
     role: "Committee Member — The Index",
     org: "Telkom University",
-    period: "Sep 2024 – Nov 2025",
+    period: "Sep 2024 – Oct 2026",
     detail:
-      "Organized The Index 2024 & 2025, international cultural-exchange events.",
+      "Organized The Index 2024, 2025 & 2026, international cultural-exchange events.",
   },
 ];
 
