@@ -23,100 +23,121 @@ export const PROFILE = {
   scholarship: "One Pipe Fully-Funded Scholarship Awardee",
 };
 
-export type TagKind =
-  | "featured"
-  | "ai"
-  | "award"
-  | "gold"
-  | "research"
-  | "published"
-  | "copyright";
-
 export interface Project {
   name: string;
-  tagline: string;
+  fullName: string;
   year: string;
+  role: string;
+  stack: string[];
+  achievement: string | null;
+  privateRepo: boolean;
+  image: string | null;
+  /** Small caption shown on the screenshot, e.g. when it uses sample data. */
+  imageNote?: string;
   description: string;
-  tech: string[];
-  tags: { label: string; kind: TagKind }[];
-  accent: string;
-  initials: string;
-  github: string;
+  github: string | null;
+  liveUrl: string | null;
 }
 
 export const PROJECTS: Project[] = [
   {
     name: "Aksara",
-    tagline: "AI-Assisted Learning Platform",
+    fullName: "Aksara – AI-Powered Adaptive Learning Platform",
     year: "2026",
+    role: "Backend Developer / AI Engineer",
+    stack: ["Python", "Node.js", "RAG", "Bayesian Knowledge Tracing", "Vector Database", "LLM API"],
+    achievement: null,
+    privateRepo: false,
+    image: "/project/Aksara.png",
     description:
-      "Conceived and developed a platform that turns uploaded course materials into skill trees, AI-generated quizzes, and adaptive explanations powered by Retrieval-Augmented Generation (RAG) and Bayesian Knowledge Tracing to match each learner's mastery level.",
-    tech: ["Next.js", "TypeScript", "Supabase", "Gemini Embeddings"],
-    tags: [
-      { label: "Featured", kind: "featured" },
-      { label: "AI", kind: "ai" },
-    ],
-    accent: "#3b82f6",
-    initials: "AK",
-    github: GITHUB_URL,
+      "Conceived and developed a platform that turns uploaded course materials into gamified skill trees, AI-generated quizzes, and adaptive explanations powered by RAG and Bayesian Knowledge Tracing to match each learner's mastery level.",
+    github: "https://github.com/MeiwildanFarrel/aksara",
+    liveUrl: "https://aksara-orpin.vercel.app/login",
+  },
+  {
+    name: "Dashboard Pimpinan",
+    fullName: "Dashboard Pimpinan – Executive Dashboard for University Leadership (UP45)",
+    year: "2026",
+    role: "Full-Stack Web Developer",
+    stack: ["Laravel 12", "PHP 8.4", "MySQL", "Tailwind CSS", "ApexCharts", "Alpine.js"],
+    achievement: null,
+    privateRepo: true,
+    image: "/project/Dashboard-akademik.png",
+    imageNote: "Screenshot uses sample data",
+    description:
+      "A read-only executive dashboard that gives the rector, deans, and heads of study programs one view of the whole university across 11 modules: academics, admissions, finance, HR, e-learning, research, alumni, partnerships, quality assurance, and library. Features per-user module access (RBAC), study-program filters, Excel export, an early-warning tab, and trend-based enrollment forecasts, built under strict data-privacy rules (aggregates only, no personal data on screen).",
+    github: null,
+    liveUrl: null,
+  },
+  {
+    name: "Campus PMB",
+    fullName: "Campus PMB – New Student Admissions System (UP45)",
+    year: "2025",
+    role: "Full-Stack Web Developer (User-Facing System)",
+    stack: ["Laravel", "MySQL", "Tailwind CSS", "Bootstrap"],
+    achievement: "Live Production System for Higher Education",
+    privateRepo: true,
+    image: "/project/PMB.png",
+    description:
+      "Implemented it in Laravel. Responsible for the full frontend and backend logic for the applicant side: public landing page, personal data forms, payment gateway, selection status tracking, and re-registration workflows.",
+    github: null,
+    liveUrl: "https://pmb.up45.ac.id/",
   },
   {
     name: "SIVIO",
-    tagline: "AI Sign Language Video Call",
-    year: "2025",
+    fullName: "SIVIO – AI-Powered Assistive Mobile App for Inclusivity",
+    year: "2024",
+    role: "UI/UX Designer",
+    stack: ["Figma", "User Research", "Prototyping"],
+    achievement: "National Top 165, InnoVillage by Telkom Indonesia 2024 · Secured Project Funding",
+    privateRepo: false,
+    image: "/project/Sivio.png",
     description:
-      "Real-time BISINDO (Indonesian Sign Language) detection via computer vision inside a video-call app. Ranked Top 165 nationally at Innovillage 2024. Registered copyright: EC002025047305.",
-    tech: ["Computer Vision", "AI/ML", "Real-time Processing"],
-    tags: [
-      { label: "Featured", kind: "featured" },
-      { label: "Award-Winning", kind: "award" },
-      { label: "AI", kind: "ai" },
-    ],
-    accent: "#06b6d4",
-    initials: "SV",
-    github: GITHUB_URL,
+      "Designed the end-to-end UI/UX for a social innovation app improving communication for deaf and mute students at SLB ABCD Kuncup Banyumas. Framed user flows for real-time Computer Vision sign-language-to-text translation and speech-to-text features, alongside an integrated dictionary and AI chatbot to build an inclusive learning environment.",
+    github: null,
+    liveUrl: null,
   },
   {
     name: "LogiCheck",
-    tagline: "Conversational AI Coach",
+    fullName: "LogiCheck – Innovative Web Platform",
     year: "2025",
+    role: "Project Researcher & Co-Ideator",
+    stack: ["Academic Research", "Figma"],
+    achievement: "Gold Medal · International Science and Invention Fair (ISIF) 2025",
+    privateRepo: false,
+    image: "/project/Logicheck.png",
     description:
-      "An AI tool that helps users strengthen logical reasoning and resist misinformation through guided conversation. Awarded a Gold Medal at ISIF 2025, Bali.",
-    tech: ["Conversational AI", "NLP"],
-    tags: [
-      { label: "Featured", kind: "featured" },
-      { label: "Gold Medal", kind: "gold" },
-    ],
-    accent: "#f59e0b",
-    initials: "LC",
-    github: GITHUB_URL,
+      "Developed the core innovation concept, conducted UX research, and authored the scientific paper. Web development was executed by team developers based on this foundational research.",
+    github: null,
+    liveUrl: "https://logi-check.vercel.app/",
   },
   {
-    name: "MOORA DSS",
-    tagline: "Decision Support System",
+    name: "SportQuest",
+    fullName: "SportQuest – Sport Gamification Platform",
+    year: "2025",
+    role: "Initial UI/UX Designer (Version 1)",
+    stack: ["Figma"],
+    achievement: "Credited in HKI · Funded by 2025 National Prototype Grant",
+    privateRepo: true,
+    image: "/project/Sportquest.png",
+    description:
+      "Structured UX framework, information architecture, and V1 design system for a gamified sport-tech platform managing match-making bookings and community engagement. Production app at sportquest.id has since evolved through iterations.",
+    github: null,
+    liveUrl: null,
+  },
+  {
+    name: "BUMDes Arta Jaya",
+    fullName: "Web Financial System – BUMDes Arta Jaya",
     year: "2024",
+    role: "Full-Stack Web Developer",
+    stack: ["Laravel", "MySQL", "Excel Integration", "SDLC Waterfall"],
+    achievement: "Officially credited in Intellectual Property Rights (HKI)",
+    privateRepo: true,
+    image: "/project/Bumdes.png",
     description:
-      "A multi-criteria decision model that ranks international schools using the MOORA method. Presented at the CENTIVE 2024 national conference.",
-    tech: ["Python", "Data Analysis", "MOORA Algorithm"],
-    tags: [
-      { label: "Research", kind: "research" },
-      { label: "Published", kind: "published" },
-    ],
-    accent: "#8b5cf6",
-    initials: "MO",
-    github: GITHUB_URL,
-  },
-  {
-    name: "Registered Software",
-    tagline: "Copyrighted Contributions",
-    year: "2025 – 2026",
-    description:
-      "Two copyright-registered applications: a sports gamification app (EC002025171877) and a BUMDes village finance web app (EC002026003799).",
-    tech: ["Web Development", "Full Stack"],
-    tags: [{ label: "Copyrighted", kind: "copyright" }],
-    accent: "#10b981",
-    initials: "RS",
-    github: GITHUB_URL,
+      "Refactored and enhanced a web-based financial system to automate village internet billing, migrating from manual Excel. Implemented RBAC, automated billing, installment tracking, and financial report export.",
+    github: null,
+    liveUrl: null,
   },
 ];
 

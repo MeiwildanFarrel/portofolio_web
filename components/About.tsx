@@ -1,105 +1,71 @@
 "use client";
 
-import { GraduationCap, Trophy, FolderGit2, FileBadge } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import SectionHeader from "@/components/SectionHeader";
-import { PROFILE } from "@/lib/data";
+import ScrollWords from "@/components/ScrollWords";
+import { PROFILE, PROJECTS } from "@/lib/data";
 
 const STATS = [
-  {
-    icon: GraduationCap,
-    value: "3.95",
-    label: "GPA / 4.00",
-    accent: "#3b82f6",
-  },
-  {
-    icon: Trophy,
-    value: "1",
-    label: "Gold Medal",
-    accent: "#f59e0b",
-  },
-  {
-    icon: FolderGit2,
-    value: "5+",
-    label: "Projects Built",
-    accent: "#06b6d4",
-  },
-  {
-    icon: FileBadge,
-    value: "3",
-    label: "Copyrights",
-    accent: "#10b981",
-  },
+  { value: "3.95", label: "GPA out of 4.00" },
+  { value: "01", label: "International gold medal" },
+  { value: String(PROJECTS.length).padStart(2, "0"), label: "Projects shipped or designed" },
+  { value: "03", label: "Registered copyrights" },
 ];
 
 export default function About() {
   return (
-    <section id="about" className="bg-primary py-24 sm:py-28">
+    <section id="about" className="bg-ink py-28 sm:py-36">
       <div className="container-x">
-        <SectionHeader
-          number="01"
-          label="about"
-          title="About"
-          subtitle="Turning ideas into intelligent products."
-        />
+        <SectionHeader number="01" label="about" title="Ideas into *working* products." />
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:items-center">
-          <Reveal>
-            <div className="space-y-5 text-base leading-relaxed text-muted">
+        <div className="mt-14 grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+          <div>
+            <ScrollWords
+              className="font-display text-[clamp(1.5rem,3vw,2.35rem)] font-medium leading-[1.2] tracking-[-0.02em] text-bone"
+              text="I'm an Information Systems undergraduate who builds web applications and wires AI into them. I like taking a messy idea, giving it structure, and shipping something people actually use."
+            />
+            <Reveal className="mt-8 max-w-xl text-base leading-relaxed text-ash">
               <p>
-                I&apos;m an Information Systems undergraduate with hands-on experience building web applications and integrating AI features. 
-                I enjoy turning complex ideas into functional digital products through collaboration and structured development.
+                My goal is to lead AI and web projects from concept to delivery, bridging technical execution and
+                product vision.
               </p>
-              <p>
-                My goal is to lead and drive impactful AI and web projects from concept to delivery, 
-                bridging the gap between technical execution and product vision.
-              </p>
-              <div className="flex flex-col gap-2 pt-2 font-mono text-sm text-muted">
-                <span>
-                  <span className="text-accent-teal">▹</span>{" "}
-                  {PROFILE.university} · {PROFILE.universityPeriod}
-                </span>
-                <span>
-                  <span className="text-accent-amber">★</span> GPA{" "}
-                  {PROFILE.gpa} · {PROFILE.scholarship}
-                </span>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-2 gap-4">
-            {STATS.map((stat, i) => {
-              const Icon = stat.icon;
-              return (
-                <Reveal key={stat.label} delay={i * 0.08}>
-                  <div
-                    className="group h-full rounded-xl border border-white/10 bg-card p-6 transition-all duration-300 hover:-translate-y-1.5"
-                    style={
-                      {
-                        "--accent": stat.accent,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border"
-                      style={{
-                        backgroundColor: `${stat.accent}1f`,
-                        borderColor: `${stat.accent}40`,
-                        color: stat.accent,
-                      }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="font-display text-3xl font-bold text-foreground">
-                      {stat.value}
-                    </div>
-                    <div className="mt-1 text-sm text-muted">{stat.label}</div>
-                  </div>
-                </Reveal>
-              );
-            })}
+            </Reveal>
           </div>
+
+          <Reveal className="self-end">
+            <dl className="space-y-4 border-t border-line pt-6 font-mono text-sm">
+              <div className="flex justify-between gap-6">
+                <dt className="text-ash">Study</dt>
+                <dd className="text-right text-bone">{PROFILE.university}</dd>
+              </div>
+              <div className="flex justify-between gap-6">
+                <dt className="text-ash">Period</dt>
+                <dd className="text-right text-bone">{PROFILE.universityPeriod}</dd>
+              </div>
+              <div className="flex justify-between gap-6">
+                <dt className="text-ash">Scholarship</dt>
+                <dd className="text-right text-bone">{PROFILE.scholarship}</dd>
+              </div>
+            </dl>
+          </Reveal>
         </div>
+
+        <dl className="mt-20 grid grid-cols-2 border-t border-line lg:grid-cols-4">
+          {STATS.map((s, i) => (
+            <Reveal
+              key={s.label}
+              delay={i * 0.08}
+              className={`flex flex-col-reverse border-b border-line py-8 pr-4 lg:border-b-0 ${i % 2 === 1 ? "pl-6 lg:pl-8" : ""} ${
+                i > 0 ? "lg:border-l lg:pl-8" : ""
+              } ${i % 2 === 1 ? "border-l" : ""}`}
+            >
+              <dt className="mt-3 text-sm text-ash">{s.label}</dt>
+              <dd className="font-display text-[clamp(3rem,6vw,5rem)] font-semibold leading-none tracking-[-0.04em] text-bone">
+                {s.value}
+              </dd>
+            </Reveal>
+          ))}
+        </dl>
       </div>
     </section>
   );

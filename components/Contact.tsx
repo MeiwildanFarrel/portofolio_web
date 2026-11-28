@@ -1,181 +1,120 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, Send, Check } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import { ArrowUpRight, Check, ArrowRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import SectionHeader from "@/components/SectionHeader";
 import { EMAIL, PHONE, GITHUB_URL, LINKEDIN_URL } from "@/lib/data";
+
+const field =
+  "w-full border-b border-line bg-transparent py-3 text-base text-bone outline-none transition-colors placeholder:text-ash/50 focus:border-signal";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-  e.preventDefault();
+    e.preventDefault();
 
-  const form = e.currentTarget;
-  const formData = new FormData(form);
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const message = formData.get("message") as string;
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const message = formData.get("message") as string;
 
-  const subject = `Project Inquiry from ${name}`;
-  const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+    const subject = `Project Inquiry from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-  const mailtoLink = `mailto:${EMAIL}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(body)}`;
-
-  window.location.href = mailtoLink;
-
-  setSent(true);
-  setTimeout(() => setSent(false), 3500);
-}
+    setSent(true);
+    setTimeout(() => setSent(false), 3500);
+  }
 
   return (
-    <section id="contact" className="bg-secondary py-24 sm:py-28">
+    <section id="contact" className="bg-ink-2 py-28 sm:py-36">
       <div className="container-x">
         <SectionHeader
           number="06"
           label="contact"
-          title="Let's build something together"
+          title="Let's build *something*."
           subtitle="Open to collaborations, opportunities, and conversations about AI and web development."
         />
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
-          {/* Left: direct links */}
+        <div className="mt-16 grid gap-16 lg:grid-cols-[1.1fr_1fr]">
           <Reveal>
-            <div className="space-y-4">
-              <a
-                href={`mailto:${EMAIL}`}
-                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-card p-5 transition-all hover:-translate-y-1 hover:border-accent-blue/50 hover:shadow-glow-blue"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-accent-blue/30 bg-accent-blue/15 text-accent-blue">
-                  <Mail className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block text-sm text-muted">Email</span>
-                  <span className="font-medium text-foreground">{EMAIL}</span>
-                </span>
-              </a>
+            <p className="label">Email</p>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="link-draw mt-3 inline-block break-all font-display text-[clamp(1.6rem,3.6vw,2.8rem)] font-medium leading-tight text-bone hover:text-signal"
+            >
+              {EMAIL}
+            </a>
 
-              <a
-                href={`tel:${PHONE.replace(/[\s-]/g, "")}`}
-                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-card p-5 transition-all hover:-translate-y-1 hover:border-accent-teal/50 hover:shadow-glow-teal"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-accent-teal/30 bg-accent-teal/15 text-accent-teal">
-                  <Phone className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block text-sm text-muted">Phone</span>
-                  <span className="font-medium text-foreground">{PHONE}</span>
-                </span>
-              </a>
-
-              <div className="flex gap-3 pt-1">
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-card px-4 py-3.5 text-sm font-medium text-foreground transition-all hover:-translate-y-1 hover:border-white/30"
-                >
-                  <GithubIcon className="h-5 w-5" />
-                  GitHub
-                </a>
-                <a
-                  href={LINKEDIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-card px-4 py-3.5 text-sm font-medium text-foreground transition-all hover:-translate-y-1 hover:border-white/30"
-                >
-                  <LinkedinIcon className="h-5 w-5" />
-                  LinkedIn
-                </a>
+            <dl className="mt-12 space-y-4 border-t border-line pt-6 text-base">
+              <div className="flex justify-between gap-6">
+                <dt className="label pt-1">Phone</dt>
+                <dd>
+                  <a href={`tel:${PHONE.replace(/[\s-]/g, "")}`} className="link-draw text-bone">
+                    {PHONE}
+                  </a>
+                </dd>
               </div>
-            </div>
+              <div className="flex justify-between gap-6">
+                <dt className="label pt-1">GitHub</dt>
+                <dd>
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="link-draw inline-flex items-center gap-1 text-bone">
+                    MeiwildanFarrel <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </a>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-6">
+                <dt className="label pt-1">LinkedIn</dt>
+                <dd>
+                  <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="link-draw inline-flex items-center gap-1 text-bone">
+                    meiwildan-muhammad-farrel <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </Reveal>
 
-          {/* Right: contact form (UI) */}
           <Reveal delay={0.1}>
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-xl border border-white/10 bg-card p-6 sm:p-7"
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <div className="grid gap-8 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="name"
-                    className="mb-1.5 block text-sm text-muted"
-                  >
-                    Name
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="Your name"
-                    className="w-full rounded-lg border border-white/10 bg-primary/60 px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent-blue"
-                  />
+                  <label htmlFor="name" className="label">Name</label>
+                  <input id="name" name="name" type="text" required autoComplete="name" placeholder="Your name" className={field} />
                 </div>
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="mb-1.5 block text-sm text-muted"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="you@example.com"
-                    className="w-full rounded-lg border border-white/10 bg-primary/60 px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent-blue"
-                  />
+                  <label htmlFor="email" className="label">Email</label>
+                  <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={field} />
                 </div>
               </div>
-              <div className="mt-4">
-                <label
-                  htmlFor="message"
-                  className="mb-1.5 block text-sm text-muted"
-                >
-                  Message
-                </label>
+              <div>
+                <label htmlFor="message" className="label">Message</label>
                 <textarea
                   id="message"
                   name="message"
                   rows={4}
                   required
                   placeholder="Tell me about your project or opportunity…"
-                  className="w-full resize-none rounded-lg border border-white/10 bg-primary/60 px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent-blue"
+                  className={`${field} resize-none`}
                 />
               </div>
               <button
                 type="submit"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-blue to-accent-teal px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 hover:shadow-glow-blue"
+                className="group inline-flex min-h-[48px] items-center gap-3 bg-signal px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-bone"
               >
                 {sent ? (
                   <>
-                    <Check className="h-4 w-4" />
-                    Message ready — opens your mail app
+                    <Check className="h-4 w-4" aria-hidden />
+                    Opening your mail app…
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4" />
-                    Send Message
+                    Send message
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
                   </>
                 )}
               </button>
-              <p className="mt-3 text-center text-xs text-muted">
-                Prefer email?{" "}
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="text-accent-teal hover:underline"
-                >
-                  {EMAIL}
-                </a>
-              </p>
             </form>
           </Reveal>
         </div>

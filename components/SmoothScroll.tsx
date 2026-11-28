@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "@studio-freight/lenis";
+import { MotionConfig } from "framer-motion";
 
 declare global {
   interface Window {
@@ -41,5 +42,6 @@ export default function SmoothScroll({
     };
   }, []);
 
-  return <>{children}</>;
+  // reducedMotion="user": entrance transforms become instant for users who ask for less motion.
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

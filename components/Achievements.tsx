@@ -1,79 +1,72 @@
 "use client";
 
-import { Medal, Presentation, TrendingUp, FileText, MapPin } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import Reveal from "@/components/Reveal";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import SectionHeader from "@/components/SectionHeader";
-import { ACHIEVEMENTS, type Achievement } from "@/lib/data";
+import { ACHIEVEMENTS } from "@/lib/data";
 
-const ICONS: Record<Achievement["icon"], LucideIcon> = {
-  gold: Medal,
-  presentation: Presentation,
-  rank: TrendingUp,
-  paper: FileText,
-};
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Achievements() {
+  const reduce = useReducedMotionSafe();
+
   return (
-    <section id="achievements" className="bg-primary py-24 sm:py-28">
+    <section id="achievements" className="bg-ink py-28 sm:py-36">
       <div className="container-x">
         <SectionHeader
           number="03"
           label="achievements"
-          title="Achievements"
+          title="On the *record*"
           subtitle="Awards and recognition from national and international competitions and conferences."
         />
 
-        <div className="mt-12 grid items-start gap-6 sm:grid-cols-2">
+        <ol className="mt-16">
           {ACHIEVEMENTS.map((item, i) => {
-            const Icon = ICONS[item.icon];
             const isGold = item.icon === "gold";
             return (
-              <Reveal key={item.title} delay={(i % 2) * 0.08} x={-30} y={0}>
-                <div
-                  className={`group flex h-full gap-4 rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 ${
-                    isGold
-                      ? "border-amber-400/40 shadow-[0_0_25px_rgba(245,158,11,0.2)]"
-                      : "border-white/10 hover:border-accent-blue/50 hover:shadow-glow-blue"
-                  }`}
+              <motion.li
+                key={item.title}
+                className="group relative"
+                initial={reduce ? false : "hidden"}
+                whileInView="shown"
+                viewport={{ once: true, margin: "-60px" }}
+              >
+                {/* Rule draws across before the row settles in */}
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-px origin-left bg-line"
+                  variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1 } }}
+                  transition={{ duration: 0.9, ease: EASE, delay: i * 0.06 }}
+                />
+                <motion.div
+                  className="grid gap-3 py-8 transition-colors duration-300 sm:grid-cols-[8rem_1fr_auto] sm:gap-8 sm:py-10"
+                  variants={{ hidden: { opacity: 0, y: 24 }, shown: { opacity: 1, y: 0 } }}
+                  transition={{ duration: 0.7, ease: EASE, delay: 0.15 + i * 0.06 }}
                 >
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${
-                      isGold
-                        ? "border-amber-400/40 bg-amber-400/15 text-amber-500"
-                        : "border-accent-blue/30 bg-accent-blue/15 text-accent-blue"
+                  <span className="label pt-2">{item.date}</span>
+                  <div>
+                    <h3 className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-medium leading-tight text-bone transition-transform duration-300 group-hover:translate-x-2">
+                      {item.title}
+                      {isGold && (
+                        <span className="ml-3 align-middle font-serif text-xl italic text-signal">gold</span>
+                      )}
+                    </h3>
+                    <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ash">{item.detail}</p>
+                    <p className="mt-2 font-mono text-xs text-ash/80">{item.location}</p>
+                  </div>
+                  <span
+                    className={`label h-fit self-start border px-2.5 py-1 text-[11px] ${
+                      item.scope === "International" ? "border-signal/60 text-signal" : "border-line text-ash"
                     }`}
                   >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-display text-lg font-semibold text-foreground">
-                        {item.title}
-                      </h3>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          item.scope === "International"
-                            ? "border-accent-teal/40 bg-accent-teal/15 text-cyan-300"
-                            : "border-accent-blue/40 bg-accent-blue/15 text-blue-300"
-                        }`}
-                      >
-                        {item.scope}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {item.detail}
-                    </p>
-                    <div className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs text-accent-teal">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {item.location} · {item.date}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
+                    {item.scope}
+                  </span>
+                </motion.div>
+              </motion.li>
             );
           })}
-        </div>
+        </ol>
+        <div className="h-px bg-line" />
       </div>
     </section>
   );

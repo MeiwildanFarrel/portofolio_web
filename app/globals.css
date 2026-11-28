@@ -3,17 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #080c14;
-  --bg-secondary: #0d1117;
-  --bg-card: #111827;
-  --accent-blue: #3b82f6;
-  --accent-teal: #06b6d4;
-  --terminal-green: #22c55e;
-  --terminal-prompt: #06b6d4;
-  --text-primary: #f1f5f9;
-  --text-muted: #64748b;
-  --ghost: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.08);
+  --bg-primary: #0f0e0c;
+  --bg-secondary: #151411;
+  --bg-card: #1c1b17;
+  --bone: #ece8e1;
+  --ash: #9a958b;
+  --signal: #ff6b35;
+  --line: rgba(236, 232, 225, 0.12);
+  --terminal-green: #8bd17c;
 }
 
 @layer base {
@@ -22,7 +19,7 @@
   }
 
   body {
-    @apply bg-primary text-foreground font-sans antialiased;
+    @apply bg-ink text-bone font-sans antialiased;
     overflow-x: hidden;
   }
 
@@ -31,13 +28,30 @@
   h3,
   h4 {
     @apply font-display;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   ::selection {
-    background: rgba(59, 130, 246, 0.35);
-    color: #fff;
+    background: var(--signal);
+    color: var(--bg-primary);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Film grain — breaks up flat dark surfaces. Purely decorative. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---------- Scrollbar ---------- */
@@ -48,74 +62,54 @@
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
+  background: #2a2823;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2d3a4f;
+  background: #3a372f;
 }
 
 /* ---------- Layout helpers ---------- */
 .container-x {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media (min-width: 640px) {
+  .container-x {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+/* Mono label, e.g. "(02) — projects" */
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-teal);
-  font-family: var(--font-jetbrains-mono), monospace;
-}
-.eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent-teal), transparent);
+  color: var(--ash);
 }
 
-/* ---------- Marquee (pure CSS, no JS) ---------- */
-.marquee {
-  overflow: hidden;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+/* Underline that grows from the left on hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.marquee__track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll linear infinite;
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
 }
-.marquee__group {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-.marquee--reverse .marquee__track {
-  animation-direction: reverse;
-}
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+
+/* Outlined display text */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 232, 225, 0.35);
 }
 
 /* ---------- Terminal blinking cursor ---------- */
@@ -125,7 +119,7 @@
   height: 1.05em;
   margin-left: 2px;
   transform: translateY(2px);
-  background: var(--terminal-green);
+  background: var(--signal);
   animation: blink 1s step-end infinite;
 }
 @keyframes blink {
@@ -139,31 +133,12 @@
   }
 }
 
-/* ---------- Hero gradient blobs ---------- */
-@keyframes drift {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(40px, -32px) scale(1.12);
-  }
-}
-
-/* ---------- Subtle grid texture for mockups ---------- */
-.grid-texture {
-  background-image: linear-gradient(
-      rgba(255, 255, 255, 0.06) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .marquee__track,
-  .terminal-cursor,
-  .hero-blob {
+  .terminal-cursor {
     animation: none !important;
+  }
+  .link-draw {
+    transition: none;
   }
 }

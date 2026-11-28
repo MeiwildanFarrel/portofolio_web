@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { ArrowRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { GITHUB_URL, LINKEDIN_URL } from "@/lib/data";
@@ -12,27 +13,27 @@ const RESPONSE: { el: "h1" | "p"; text: string; className: string }[] = [
   {
     el: "h1",
     text: "Hi. I'm Meiwildan Muhammad Farrel.",
-    className: "font-display text-xl font-semibold text-foreground sm:text-2xl",
+    className: "font-display text-2xl font-semibold leading-tight text-bone sm:text-3xl",
   },
   {
     el: "p",
     text: "Full-stack Developer · AI Integrator",
-    className: "mt-1 text-sm font-medium text-accent-teal",
+    className: "mt-2 font-serif text-lg italic text-signal",
   },
   {
     el: "p",
     text: "I build robust full-stack web applications and integrate intelligent AI features from smart automated systems to adaptive RAG pipelines. Currently based in Central Java, Indonesia.",
-    className: "mt-4 text-sm leading-relaxed text-muted",
+    className: "mt-4 text-[15px] leading-relaxed text-ash",
   },
   {
     el: "p",
     text: "▸ Open to opportunities",
-    className: "mt-4 text-sm text-foreground/80",
+    className: "mt-5 font-mono text-xs text-bone/80",
   },
   {
     el: "p",
     text: "▸ github.com/MeiwildanFarrel",
-    className: "mt-1 text-sm text-foreground/80",
+    className: "mt-1.5 font-mono text-xs text-bone/80",
   },
 ];
 
@@ -41,7 +42,15 @@ const PER_WORD = 0.06; // seconds between words
 type Phase = "streaming" | "progress" | "complete";
 
 export default function Hero() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
+
+  // Scroll-out: panel drifts up & dims, photo lags behind, giant name slides.
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const panelY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -90]);
+  const panelOpacity = useTransform(scrollYProgress, [0, 0.8], reduce ? [1, 1] : [1, 0.15]);
+  const photoY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 120]);
+  const nameX = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "-18%"]);
 
   // Pre-compute word arrays and a global running index for the stagger.
   const blocks = useMemo(() => {
@@ -60,14 +69,36 @@ export default function Hero() {
 
   const per = reduce ? 0 : PER_WORD;
   const [phase, setPhase] = useState<Phase>(reduce ? "complete" : "streaming");
+  // Reduced-motion preference is only known after mount → jump to the end state.
+  useEffect(() => {
+    if (reduce) setPhase("complete");
+  }, [reduce]);
+
+  // Wait for the splash "boot" to finish before streaming the response,
+  // so splash → hero reads as one continuous farrel-ai narrative.
+  // Falls back after 4s in case the splash never reports in.
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (window.__farrelSplashDone) {
+      setStarted(true);
+      return;
+    }
+    const go = () => setStarted(true);
+    window.addEventListener("farrel:splash-done", go);
+    const t = setTimeout(go, 4000);
+    return () => {
+      window.removeEventListener("farrel:splash-done", go);
+      clearTimeout(t);
+    };
+  }, []);
 
   // After streaming finishes, run the progress bar.
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !started) return;
     const streamMs = (totalWords * per + 0.5) * 1000;
     const t = setTimeout(() => setPhase("progress"), streamMs);
     return () => clearTimeout(t);
-  }, [reduce, totalWords, per]);
+  }, [reduce, started, totalWords, per]);
 
   // Mark complete once the progress bar has filled (~3s).
   useEffect(() => {
@@ -78,54 +109,30 @@ export default function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
-      className="relative flex min-h-screen flex-col justify-center overflow-hidden pt-24 pb-24"
+      className="relative flex min-h-screen flex-col justify-center overflow-hidden pb-44 pt-28 lg:pb-48"
     >
-      {/* Animated gradient blobs */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div
-          className="hero-blob absolute -left-24 top-10 h-[28rem] w-[28rem] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%)",
-            filter: "blur(80px)",
-            animation: "drift 8s ease-in-out infinite alternate",
-          }}
-        />
-        <div
-          className="hero-blob absolute right-[-4rem] top-1/3 h-[26rem] w-[26rem] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(6,182,212,0.15), transparent 70%)",
-            filter: "blur(80px)",
-            animation: "drift 10s ease-in-out infinite alternate",
-            animationDelay: "-3s",
-          }}
-        />
-        <div
-          className="hero-blob absolute bottom-0 left-1/3 h-[22rem] w-[22rem] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(139,92,246,0.12), transparent 70%)",
-            filter: "blur(80px)",
-            animation: "drift 12s ease-in-out infinite alternate",
-            animationDelay: "-6s",
-          }}
-        />
-      </div>
+      {/* Giant outlined name along the bottom edge */}
+      <motion.p
+        aria-hidden
+        style={{ x: nameX }}
+        className="text-outline pointer-events-none absolute -bottom-[0.18em] left-0 select-none whitespace-nowrap font-display text-[clamp(4.5rem,13vw,12rem)] font-bold leading-none tracking-[-0.05em]"
+      >
+        Meiwildan Farrel — Meiwildan Farrel
+      </motion.p>
 
-      <br />
-      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] mt-8">
+      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
         {/* ---------- AI inference panel (left, ~55%) ---------- */}
+        <motion.div className="order-2 lg:order-1" style={{ y: panelY, opacity: panelOpacity }}>
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={reduce ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="order-2 lg:order-1"
         >
-          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02] shadow-2xl shadow-black/30 backdrop-blur-[10px]">
+          <div className="overflow-hidden border border-line bg-ink-2">
             {/* Top bar */}
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 font-mono text-xs text-muted">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-xs text-ash">
               <span>farrel-ai · v1.0</span>
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-terminal-green" />
@@ -137,20 +144,20 @@ export default function Hero() {
             <div className="p-5 sm:p-6 flex flex-col gap-5">
               {/* User Prompt */}
               <div className="flex w-full flex-col items-end">
-                <span className="mb-1 px-1 font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span className="label mb-1.5 px-1 text-[10px]">
                   User
                 </span>
-                <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-accent-blue/15 border border-accent-blue/20 px-4 py-3 text-sm text-foreground/90">
+                <div className="max-w-[85%] border border-line bg-bone/[0.06] px-4 py-3 text-sm text-bone">
                   Introduce me to this developer.
                 </div>
               </div>
 
               {/* AI Response */}
               <div className="flex w-full flex-col items-start mt-2">
-                <span className="mb-1 px-1 font-mono text-[10px] uppercase tracking-wider text-accent-teal">
+                <span className="label mb-1.5 px-1 text-[10px] text-signal">
                   farrel-ai
                 </span>
-                <div className="max-w-[100%] rounded-2xl rounded-tl-sm bg-white/[0.03] border border-white/[0.08] px-4 py-4 sm:px-5 sm:py-5">
+                <div className="w-full border-l-2 border-signal py-1 pl-4 sm:pl-5">
                   <div className="flex flex-col">
                     {blocks.map((b, bi) => {
                       const Tag = b.el === "h1" ? "h1" : "p";
@@ -162,8 +169,15 @@ export default function Hero() {
                               <motion.span
                                 key={wi}
                                 initial={reduce ? false : { opacity: 0, y: 3 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: gi * per, duration: 0.25 }}
+                                animate={
+                                  reduce || started
+                                    ? { opacity: 1, y: 0 }
+                                    : { opacity: 0, y: 3 }
+                                }
+                                transition={{
+                                  delay: started ? gi * per : 0,
+                                  duration: 0.25,
+                                }}
                               >
                                 {word}{" "}
                               </motion.span>
@@ -177,9 +191,9 @@ export default function Hero() {
                   {/* Progress bar */}
                   {phase !== "streaming" && (
                     <div className="mt-6 flex items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-px flex-1 overflow-hidden bg-line">
                         <motion.div
-                          className="h-full rounded-full bg-gradient-to-r from-accent-blue to-accent-teal"
+                          className="h-full bg-signal"
                           initial={{ width: reduce ? "100%" : 0 }}
                           animate={{ width: "100%" }}
                           transition={{
@@ -188,7 +202,7 @@ export default function Hero() {
                           }}
                         />
                       </div>
-                      <span className="shrink-0 font-mono text-xs text-accent-teal">
+                      <span className="shrink-0 font-mono text-xs text-signal">
                         {phase === "complete" ? "complete ✓" : "generating…"}
                       </span>
                     </div>
@@ -211,13 +225,13 @@ export default function Hero() {
                 const t = document.querySelector("#projects");
                 if (t && window.lenis) {
                   e.preventDefault();
-                  window.lenis.scrollTo(t as HTMLElement, { offset: -72 });
+                  window.lenis.scrollTo(t as HTMLElement, { offset: -64 });
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-accent-blue to-accent-teal px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 hover:shadow-glow-blue"
+              className="group inline-flex min-h-[48px] items-center gap-3 bg-signal px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-bone"
             >
               View Projects
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
             {/* TODO: replace CV_URL in lib/data.ts with the real PDF path */}
 
@@ -227,7 +241,7 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="rounded-lg p-2.5 text-muted transition-colors hover:text-foreground"
+                className="flex h-11 w-11 items-center justify-center text-ash transition-colors hover:text-bone"
               >
                 <GithubIcon className="h-5 w-5" />
               </a>
@@ -236,29 +250,31 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="rounded-lg p-2.5 text-muted transition-colors hover:text-foreground"
+                className="flex h-11 w-11 items-center justify-center text-ash transition-colors hover:text-bone"
               >
                 <LinkedinIcon className="h-5 w-5" />
               </a>
             </div>
           </motion.div>
         </motion.div>
+        </motion.div>
 
-        {/* ---------- Photo placeholder (right, ~45%) — unchanged ---------- */}
+        {/* ---------- Photo (right, ~45%) ---------- */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="order-1 flex justify-center lg:order-2 lg:justify-end"
+          style={{ y: photoY }}
         >
           {/* Real photo, melting into the page (no border / no crop) */}
-          <div className="relative h-[480px] w-[380px] max-w-full">
+          <div className="relative h-[340px] w-[280px] max-w-full sm:h-[480px] sm:w-[380px]">
             <Image
               src="/Foto/Foto-Farrel.png"
               alt="Meiwildan Muhammad Farrel"
               fill
               priority
-              sizes="380px"
+              sizes="(min-width: 640px) 380px, 280px"
               className="object-cover"
               style={{ objectPosition: "top center" }}
             />
@@ -268,7 +284,7 @@ export default function Hero() {
               className="pointer-events-none absolute bottom-0 left-0 right-0 h-[55%]"
               style={{
                 background:
-                  "linear-gradient(to top, var(--bg-primary) 0%, var(--bg-primary) 20%, rgba(8,12,20,0.85) 45%, transparent 100%)",
+                  "linear-gradient(to top, var(--bg-primary) 0%, var(--bg-primary) 20%, rgba(15,14,12,0.85) 45%, transparent 100%)",
               }}
             />
 

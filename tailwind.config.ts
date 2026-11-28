@@ -1,6 +1,16 @@
 import type { Config } from "tailwindcss";
 import defaultTheme from "tailwindcss/defaultTheme";
 
+// Palette: warm near-black "ink", bone text, one signal-orange accent.
+// Legacy names (primary/secondary/card/accent.*) are kept as aliases so
+// older class names still land on the new palette.
+const ink = "#0f0e0c";
+const ink2 = "#151411";
+const ink3 = "#1c1b17";
+const bone = "#ece8e1";
+const ash = "#9a958b";
+const signal = "#ff6b35";
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,47 +20,45 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: "#080c14", // deep navy base background
-        secondary: "#0d1117",
-        card: "#111827",
-        muted: "#64748b",
-        foreground: "#f1f5f9",
+        ink: { DEFAULT: ink, 2: ink2, 3: ink3 },
+        bone,
+        ash,
+        signal,
+        line: "rgba(236,232,225,0.12)",
+
+        primary: ink,
+        secondary: ink2,
+        card: ink3,
+        muted: ash,
+        foreground: bone,
         accent: {
-          blue: "#3b82f6",
-          teal: "#06b6d4",
-          amber: "#f59e0b",
-          purple: "#8b5cf6",
-          emerald: "#10b981",
+          blue: signal,
+          teal: signal,
+          amber: signal,
+          purple: signal,
+          emerald: signal,
         },
         terminal: {
-          bg: "#0d1117",
-          green: "#22c55e",
-          prompt: "#06b6d4",
-          text: "#cbd5e1",
+          bg: ink2,
+          green: "#8bd17c",
+          prompt: signal,
+          text: bone,
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", ...defaultTheme.fontFamily.sans],
-        display: ["var(--font-space-grotesk)", ...defaultTheme.fontFamily.sans],
-        mono: ["var(--font-jetbrains-mono)", ...defaultTheme.fontFamily.mono],
-      },
-      boxShadow: {
-        "glow-blue": "0 0 24px rgba(59,130,246,0.28)",
-        "glow-teal": "0 0 24px rgba(6,182,212,0.28)",
+        sans: ["var(--font-body)", ...defaultTheme.fontFamily.sans],
+        display: ["var(--font-display)", ...defaultTheme.fontFamily.sans],
+        serif: ["var(--font-serif)", ...defaultTheme.fontFamily.serif],
+        mono: ["var(--font-mono)", ...defaultTheme.fontFamily.mono],
       },
       keyframes: {
         blink: {
           "0%, 49%": { opacity: "1" },
           "50%, 100%": { opacity: "0" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-12px)" },
-        },
       },
       animation: {
         blink: "blink 1s step-end infinite",
-        float: "float 6s ease-in-out infinite",
       },
     },
   },
